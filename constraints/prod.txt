@@ -3,7 +3,7 @@
 # Güncellerken: pip-audit + pytest -q + pytest -m e2e çalıştırın.
 cryptography==50.0.2
 fastapi==0.162.5
-httpx==0.28.1
+httpx==0.29.0
 litellm==1.110.2
 prometheus_client==0.26.0
 pyahocorasick==2.3.1
