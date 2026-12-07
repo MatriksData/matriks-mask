@@ -1,5 +1,16 @@
 # Değişiklik günlüğü / Changelog
 
+## 0.4.3 — 2026-12-07
+
+- **Kişi eş-gönderimi (isteğe bağlı):** `name_detection.coreference: true` ile aynı kişinin kısa anılışı
+  (`Ayşe Demir … Ayşe'ye`, `Demir Hanım`, `A. Demir`) metinde veya oturumda tek bir tam adla eşleşiyorsa tam adın yer
+  tutucusunu alır; model artık `<KISI_1>` ve `<KISI_2>`'yi iki ayrı kişi sanmaz. Birden çok aday varsa (`Ayşe Demir`,
+  `Ayşe Kaya`, `Ayşe`) eski davranış korunur. Kısa anılış tam addan önce gelirse de numara ilk anılışta kalır ve geri
+  yüklenecek değer tam addır. Varsayılan kapalı: açıkken yanıtta kısa anılış tam adla geri çevrilir.
+  Katkı: @EnesKartal (#8). / Optional coreference for short person mentions (contributed in #8).
+- `constraints/prod.txt`: LiteLLM 1.111.0, httpx 0.29.0, PyYAML 6.0.4 (birim, uçtan uca, selftest, pip-audit ile
+  sınandı); CI matrisine LiteLLM 1.111.0 eklendi. / Pinned production versions updated.
+
 ## 0.4.2 — 2026-11-26
 
 Guardrail'in model düzeyinde (`litellm_params.guardrails`) tanımlandığı kurulumlar için iki düzeltme.

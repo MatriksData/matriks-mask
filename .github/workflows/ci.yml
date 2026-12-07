@@ -20,7 +20,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13"]
-        litellm: ["litellm[proxy]==1.106.1", "litellm[proxy]==1.106.5", "litellm[proxy]==1.110.2", "litellm[proxy]>=1.106.1,<2"]
+        litellm: ["litellm[proxy]==1.106.1", "litellm[proxy]==1.106.5", "litellm[proxy]==1.110.2", "litellm[proxy]==1.111.0", "litellm[proxy]>=1.106.1,<2"]
         include:
           # geliştirme Windows'ta yapılıyor: PYTHONUTF8 / yol / satır sonu gerilemeleri
           - os: windows-latest

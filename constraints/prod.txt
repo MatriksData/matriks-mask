@@ -1,13 +1,13 @@
-# Üretim için sabitlenmiş sürümler (test edilen kombinasyon, 2026-11-23).
+# Üretim için sabitlenmiş sürümler (test edilen kombinasyon, 2026-12-07).
 #   pip install "matriks-mask[redis,fast,metrics]" -c constraints/prod.txt
 # Güncellerken: pip-audit + pytest -q + pytest -m e2e çalıştırın.
 cryptography==50.0.2
 fastapi==0.162.5
-httpx==0.28.1
-litellm==1.110.2
+httpx==0.29.0
+litellm==1.111.0
 prometheus_client==0.26.0
 pyahocorasick==2.3.1
 pydantic==2.14.4
-PyYAML==6.0.3
+PyYAML==6.0.4
 redis==8.1.0
 uvicorn==0.54.0
