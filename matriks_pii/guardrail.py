@@ -812,7 +812,7 @@ class TurkishPIIGuardrail(CustomGuardrail):
             new = [s for s in to_mask + blk if s.text not in known]
             if new:
                 n += len(new)
-                ref.set(self.engine.mask(t, new, session))
+                ref.set(self.engine.mask(t, new, session, link=False))
         for c in commits:
             c()
         return n

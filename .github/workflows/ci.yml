@@ -26,6 +26,9 @@ jobs:
           - os: windows-latest
             python: "3.12"
             litellm: "litellm[proxy]==1.106.5"
+    # LiteLLM 1.112.x proxy'si Python 3.10'da her istekte 500 veriyor (custom_logger_v2 CallContext:
+    # "super(type, obj)" TypeError; matriks-pii'den bağımsız, LiteLLM hatası). Kayan sürüm işi bu birleşimde bilgi amaçlı.
+    continue-on-error: ${{ matrix.python == '3.10' && startsWith(matrix.litellm, 'litellm[proxy]>=') }}
     env:
       PYTHONUTF8: "1"
       # Gerçek sır değildir: yalnız testlerde examples/config.strict.yaml'ın selftest'i için kullanılan sabit örnek değer.

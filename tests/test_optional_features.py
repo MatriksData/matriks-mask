@@ -111,6 +111,16 @@ async def test_scan_response_masks_new_pii_only() -> None:
     assert out.choices[0].message.content == f"Merhaba Ayşe Demir. Danışmanınız <KISI_2>, tel <TELEFON_1>. Kimliğiniz {T1}."
 
 
+async def test_scan_response_does_not_link_to_session_person() -> None:
+    """Eş-gönderim açıkken yanıtta modelin yazdığı kısa anılış oturumdaki (geri çevrilmiş) kişinin yer tutucusunu almaz."""
+    g = G(scan_response=True, name_detection={"coreference": True})
+    d = chat("Ahmet Kaya için dilekçe yaz.")
+    await pre(g, d)
+    out = await g.async_post_call_success_hook(data=d, user_api_key_dict=None,
+                                               response=model_response("<KISI_1> adına dilekçe hazır; Ahmet Bey imzalasın."))
+    assert out.choices[0].message.content == "Ahmet Kaya adına dilekçe hazır; <KISI_2> Bey imzalasın."
+
+
 async def test_scan_response_off_by_default_and_on_in_strict() -> None:
     assert not cfg_for().scan_response and cfg_for({"profile": "strict"}).scan_response
 

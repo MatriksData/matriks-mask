@@ -333,13 +333,15 @@ class PIIEngine:
         """IGNORE aksiyonlu olanlar hariç tespitler (fixture sözleşmesi)."""
         return [s for s in self.analyze(text) if self.cfg.action(s.entity) != "IGNORE"]
 
-    def mask(self, text: str, spans: list[Span], session: MaskSession, count: bool = True) -> str:
+    def mask(self, text: str, spans: list[Span], session: MaskSession, count: bool = True, link: bool = True) -> str:
+        """`link=False`: kişi eş-gönderimi uygulanmaz (yanıt taraması: geri çevrilmiş yanıtta oturumdaki yer tutucu
+        yeniden kullanılırsa aynı yanıtta bir yer tutucu hem açık hem kapalı görünür)."""
         if not spans:
             return text
         # numaralama soldan sağa (deterministik), yerleştirme sağdan sola
         ordered = sorted(spans, key=lambda s: s.start)
         targets: dict[str, Span] = {}
-        if self.cfg.name_detection.coreference:
+        if link and self.cfg.name_detection.coreference:
             ordered, targets = link_person_mentions(ordered, session)
         fo, _sep, fc = self.cfg.fmt_parts
         parts: list[str] = []

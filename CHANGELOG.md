@@ -7,9 +7,12 @@
   tutucusunu alır; model artık `<KISI_1>` ve `<KISI_2>`'yi iki ayrı kişi sanmaz. Birden çok aday varsa (`Ayşe Demir`,
   `Ayşe Kaya`, `Ayşe`) eski davranış korunur. Kısa anılış tam addan önce gelirse de numara ilk anılışta kalır ve geri
   yüklenecek değer tam addır. Varsayılan kapalı: açıkken yanıtta kısa anılış tam adla geri çevrilir.
-  Katkı: @EnesKartal (#8). / Optional coreference for short person mentions (contributed in #8).
+  Yanıt taramasında (`scan_response`) uygulanmaz. Katkı: @EnesKartal (#8). / Optional coreference for short person mentions (contributed in #8).
 - `constraints/prod.txt`: LiteLLM 1.111.0, httpx 0.29.0, PyYAML 6.0.4 (birim, uçtan uca, selftest, pip-audit ile
   sınandı); CI matrisine LiteLLM 1.111.0 eklendi. / Pinned production versions updated.
+- **Uyumluluk notu:** LiteLLM 1.112.x proxy'si Python 3.10'da her istekte 500 veriyor (LiteLLM'in kendi hatası,
+  `custom_logger_v2`; matriks-pii'den bağımsız). Python 3.10'da LiteLLM'i 1.111.0'da tutun (`constraints/prod.txt`) ya da
+  Python 3.11+ kullanın. / LiteLLM 1.112.x proxy fails on Python 3.10 (upstream); pin 1.111.0 or use Python 3.11+.
 
 ## 0.4.2 — 2026-11-26
 
