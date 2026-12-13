@@ -12,6 +12,9 @@ CASES = [
     ("Halil", "a", "e"), ("Kemal", "a", "e"), ("Kemal", "ın", "in"), ("Celal", "ı", "i"), ("Cemal", "dan", "den"),
     ("Bilal", "a", "e"), ("Nihal", "a", "e"), ("İkbal", "a", "e"), ("İclal", "a", "e"), ("Resul", "a", "e"),
     ("Kemâl", "a", "e"), ("usûl", "u", "ü"), ("Mustafa Kemal", "a", "e"),
+    # şapkalı ünlü sondaki l'den önce ince ek alır (hâli, usulü; ama rüzgârı, kârı, mahkûmu, zekâsı)
+    ("Hilâl", "a", "e"), ("Betûl", "ın", "ün"), ("Rüzgâr", "e", "a"), ("Nigâr", "in", "ın"), ("Ayşe Nigâr", "den", "dan"),
+    ("Halûk", "den", "tan"), ("Halûk", "in", "un"), ("Vefâ", "e", "ya"), ("Vefâ", "nin", "nın"), ("RÜZGÂR", "in", "IN"),
     # düzenli ünlü/ünsüz uyumu
     ("Gül", "a", "e"), ("Ufuk", "e", "a"), ("Emel", "a", "e"), ("Ayşe", "e", "ye"), ("Ali", "e", "ye"),
     ("Mehmet", "de", "te"), ("Zeynep", "de", "te"), ("Umut", "ın", "un"), ("Fatma", "la", "yla"),
