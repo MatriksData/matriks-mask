@@ -59,10 +59,14 @@ def last_vowel(word: str) -> str | None:
     words = word.split()
     if words and fold_key(re.sub(r"[^\w]", "", words[-1])) in _FRONT_L_STEMS:
         return "e"
-    for c in reversed(tr_lower(word)):
+    lower = tr_lower(word)
+    for i in range(len(lower) - 1, -1, -1):
+        c = lower[i]
         if c in VOWELS:
-            # şapkalı ünlü inceliği gösterir (hâl, usûl): ek ince ünlü alır
-            return {"â": "e", "î": "i", "û": "ü"}.get(c, c)
+            # adlarda şapkalı â/û sondaki l'den önce ince ek alır (hâli, usulü), öbürlerinde kalın
+            # (rüzgârı, mahkûmu, zekâsı); idrâki gibi ince k'liler kapsam dışı
+            soft_l = lower[i + 1 :] == "l"
+            return {"â": "e" if soft_l else "a", "î": "i", "û": "ü" if soft_l else "u"}.get(c, c)
     return None
 
 
