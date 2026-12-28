@@ -19,6 +19,16 @@
 - {id: TELX-002, text: "GSM: O 532 123 45 67", expect: [{entity: TELEFON, value: "O 532 123 45 67"}]}
 - {id: TELX-003, text: "O532 123 45 67", expect: []}
 - {id: TELX-004, text: "telefon beş üç iki bir iki üç dört beş altı yedi", expect: [{entity: TELEFON, value: "beş üç iki bir iki üç dört beş altı yedi"}]}
+- {id: TELX-005, text: "Tel: 532123.4567", expect: [{entity: TELEFON, value: "532123.4567"}]}
+- {id: TELX-006, text: "cep 53212345.67 numarasından ulaşın", expect: [{entity: TELEFON, value: "53212345.67"}]}
+- {id: TELX-007, text: '{"telefon": "532123.4567"}', expect: [{entity: TELEFON, value: "532123.4567"}]}
+- {id: TELX-008, text: "0532123.4567 bana dönün", expect: [{entity: TELEFON, value: "0532123.4567"}]}
+- {id: TELX-009, text: "532.123.45.67 bana dönün", expect: [{entity: TELEFON, value: "532.123.45.67"}]}
+- {id: TELX-010, text: "532.1234567 bana dönün", expect: [{entity: TELEFON, value: "532.1234567"}]}
+- {id: TELX-011, text: "532123.45.67 bana dönün", expect: [{entity: TELEFON, value: "532123.45.67"}]}
+- {id: TELX-012, text: "532123-4567 bana dönün", expect: [{entity: TELEFON, value: "532123-4567"}]}
+- {id: TELX-013, text: "(0532) 123-4567 bana dönün", expect: [{entity: TELEFON, value: "(0532) 123-4567"}]}
+- {id: TELX-014, text: "İletişim: 532123.4567", expect: [{entity: TELEFON, value: "532123.4567"}]}
 - {id: KARTEK-001, text: "3530 1113 3330 0000", expect: [{entity: KART, value: "3530 1113 3330 0000"}]}
 - {id: KARTEK-002, text: "JCB kartım 3566002020360505", expect: [{entity: KART, value: "3566002020360505"}]}
 - {id: KARTEK-003, text: "3056 930902 5904", expect: [{entity: KART, value: "3056 930902 5904"}]}

@@ -135,3 +135,45 @@
   why: tireli aralık hesap no değildir
   tags:
   - hesap
+- id: NEG-597
+  text: '{"s": "TUT_USDT_BIN", "v": 484741.8412, "c": 9.04}'
+  expect: []
+  why: 6+4 ondalıklı işlem hacmi (484 sabit hat kodu) telefon değildir
+  tags:
+  - telefon
+  - sayisal
+- id: NEG-598
+  text: Hacim 536391.4068 TL, önceki gün 553822.7235 TL ve 212345.6789 USDT.
+  expect: []
+  why: 6+4 ondalıklı tutar, mobil ve sabit hat koduyla başlıyor
+  tags:
+  - telefon
+  - sayisal
+- id: NEG-599
+  text: '{"netTutar": 37370372.69, "fark": -53212345.67}'
+  expect: []
+  why: 8+2 kuruşlu tutar ve eksi işaretli tutar
+  tags:
+  - telefon
+  - sayisal
+- id: NEG-600
+  text: Toplam hacim 53212345.67. Ortalama 532123.4567.
+  expect: []
+  why: cümle sonu noktası ondalıklı sayıyı telefon yapmaz
+  tags:
+  - telefon
+  - sayisal
+- id: NEG-601
+  text: Türk Telekom hacmi 53212345.67 TL, aracı kurum net alımı 484741.8412 TL.
+  expect: []
+  why: '"Telekom" ve "aracı" telefon bağlamı değildir'
+  tags:
+  - telefon
+  - sayisal
+- id: NEG-602
+  text: '{"symbol": "HATSN", "volume": 53212345.67, "ay": "Aralık", "ara toplam": 212345.6789}'
+  expect: []
+  why: '"HATSN", "Aralık" ve "ara toplam" telefon bağlamı değildir'
+  tags:
+  - telefon
+  - sayisal

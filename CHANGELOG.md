@@ -1,5 +1,13 @@
 # Değişiklik günlüğü / Changelog
 
+## 0.4.5 — 2026-12-28
+
+- **Yanlış pozitif (telefon):** ondalıklı tutar, hacim ve adet (`484741.8412`, `53212345.67`) artık `TELEFON` sayılmaz;
+  model bu değerleri `<TELEFON_1>` olarak görüyordu. Ayraçsız 10 haneli numarada olduğu gibi, bu iki yazım (6+4 ve 8+2
+  hane) yalnız yakınında telefon sözcüğü varsa maskelenir (`Tel: 532123.4567`). Bunun için sözcük tam geçmelidir;
+  `Telekom`, `Aralık`, `aracı kurum` yetmez. Diğer telefon yazımları (`0532.123.45.67`, `532.1234567`,
+  `0532123.4567`) değişmedi. / Decimal amounts are no longer detected as phone numbers unless a phone word is nearby.
+
 ## 0.4.4 — 2026-12-28
 
 - **Adres (form ve tablo alanları):** form/e-posta tablolarındaki adresler maskesiz kalabiliyordu.

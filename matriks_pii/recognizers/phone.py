@@ -13,6 +13,9 @@ _PHONE_RE = re.compile(
     r"(?P<ac>5[0-6][0-9]|[2-4][0-9]{2}|8(?:00|50|11|12|22|88|98)|900)\)?[\s.\-]?"
     r"(?P<p1>[0-9]{3})[\s.\-]?(?P<p2>[0-9]{2})[\s.\-]?(?P<p3>[0-9]{2})(?![0-9])"
 )
+# ondalıklı sayı ("484741.8412", "53212345.67"): nokta telefon gruplaması değil, kesir ayracı. "532.1234567" burada yok:
+# alan kodundan sonra nokta gerçek bir telefon yazımıdır
+_DECIMAL_RE = re.compile(r"(?<![0-9.])(?:[0-9]{6}\.[0-9]{4}|[0-9]{8}\.[0-9]{2})(?!\.?[0-9])")
 _444_RE = re.compile(r"(?<![0-9])444[\s.\-]?[0-9][\s.\-]?[0-9]{3}(?![0-9])")
 
 LANDLINE = frozenset(
@@ -31,6 +34,11 @@ _PHONE_CTX = ctx_prefix_re(
     "tel", "telefon", "gsm", "cep", "mobil", "whatsapp", "faks", "fax", "irtibat", "iletişim", "ara", "arayın",
     "arayabilirsiniz", "numaram", "numarası:", "numaranız", "hat", "phone", "mobile",
     "numarasından", "numarasına", "numarasını", "numaramdan", "numarama", "numaranızdan",
+)
+# ondalıklı sayıda bağlam tam sözcüktür: "Telekom", "Aralık", "aracı kurum", "ara toplam", HATSN tutarı telefon yapmaz
+_DECIMAL_CTX = fre(
+    r"(?<![0-9a-zçğıöşü])(?:tel(?:no)?|telefon[a-zçğıöşü]*|gsm(?:no)?|cep(?:tel[a-zçğıöşü]*)?|cebim[a-zçğıöşü]*|whatsapp|faks|fax|"
+    r"irtibat|iletişim(?=\s*(?::|no|numara))|arayın|arayabilirsiniz|numaram[a-zçğıöşü]*|numaranız[a-zçğıöşü]*|phone[a-z]*|mobile[a-z]*)(?![a-zçğıöşü])"
 )
 # "sipariş numarasını 5321234567 ver": numara sözcüğü başka bir kayıt türüne aitse telefon bağlamı sayılmaz
 _NOT_PHONE_NUMBER = fre(
@@ -58,8 +66,8 @@ class PhoneRecognizer(Recognizer):
                     out.append(sp)
         return out
 
-    def _has_ctx(self, ctx: AnalysisContext, start: int, end: int) -> bool:
-        if not ctx.has_context(start, end, _PHONE_CTX, window=30):
+    def _has_ctx(self, ctx: AnalysisContext, start: int, end: int, pattern: re.Pattern[str] = _PHONE_CTX) -> bool:
+        if not ctx.has_context(start, end, pattern, window=30):
             return False
         return not _NOT_PHONE_NUMBER.search(ctx.casefolded[max(0, start - 30) : start])
 
@@ -81,10 +89,11 @@ class PhoneRecognizer(Recognizer):
             if ok and ctx.in_exclusion(m.start(), m.end()):
                 ok = False
             if ok:
-                has_ctx = self._has_ctx(ctx, start, m.end())
+                decimal = _DECIMAL_RE.match(text, start) is not None
+                has_ctx = self._has_ctx(ctx, start, m.end(), _DECIMAL_CTX if decimal else _PHONE_CTX)
                 compact = re.fullmatch(r"[0-9]{10}", text[start : m.end()]) is not None
-                if compact and not has_ctx:
-                    # ayraçsız, öneksiz 10 hane: emir/sipariş numarası olabilir → bağlam şart
+                if (compact or decimal) and not has_ctx:
+                    # ayraçsız, öneksiz 10 hane: emir/sipariş numarası olabilir; ondalıklı sayı: tutar/hacim → bağlam şart
                     ok = False
                 elif has_ctx:
                     score = min(0.95, score + 0.1)

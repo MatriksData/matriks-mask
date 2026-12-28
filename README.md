@@ -351,7 +351,7 @@ JSON content in responses is restored with its formatting preserved.
 All tests: `pytest -q` (≈2.3k tests + hypothesis property tests), `pytest -m benchmark`, `pytest -m e2e` (real LiteLLM
 proxy + OpenAI-compatible and Gemini echo servers), `pytest -m external`, `pytest -m ner`, `pytest -m redis_live`.
 
-- Positive/mixed fixtures (733 detection + 76 restoration + 37 streaming + 94 hook scenarios + 52 sector-example rows) and **596 false-positive
+- Positive/mixed fixtures (764 detection + 76 restoration + 37 streaming + 94 hook scenarios + 52 sector-example rows) and **602 false-positive
   traps** (stock tickers, ISINs, VIOP contracts, numbers with invalid checksums, organisation names, currency pairs,
   secret-key prefixes, news sentences about special categories…): `python scripts/corpus_report.py`. In the default
   lexicon mode the false-positive count is 0.

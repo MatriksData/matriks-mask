@@ -338,7 +338,7 @@ JSON içerik biçimi korunarak geri çevrilir.
 Tüm testler: `pytest -q` (≈2.3k test + hypothesis özellik testleri), `pytest -m benchmark`, `pytest -m e2e` (gerçek
 LiteLLM proxy + OpenAI uyumlu ve Gemini echo sunucusu), `pytest -m external`, `pytest -m ner`, `pytest -m redis_live`.
 
-- Pozitif/karışık fixture'lar (733 tespit + 76 geri çevirme + 37 akış + 94 kanca senaryosu + 52 sektör örneği satırı) ve **596 yanlış pozitif
+- Pozitif/karışık fixture'lar (764 tespit + 76 geri çevirme + 37 akış + 94 kanca senaryosu + 52 sektör örneği satırı) ve **602 yanlış pozitif
   tuzağı** (hisse kodları, ISIN, VIOP, geçersiz checksum'lı sayılar, kurum adları, kur çiftleri, gizli anahtar önekleri,
   özel kategori haber cümleleri…): `python scripts/corpus_report.py`. Varsayılan sözlük modunda yanlış pozitif sayısı 0'dır.
 - Uygulama kodunu görmeyen ayrı LLM ajanlarının (yapay zekâ modelleri) yazdığı iki sentetik değerlendirme kümesi: `tests/fixtures/holdout/` (sonuçlar aşağıda).
