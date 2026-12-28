@@ -1,5 +1,34 @@
 # Değişiklik günlüğü / Changelog
 
+## 0.4.4 — 2026-12-28
+
+- **Adres (form ve tablo alanları):** form/e-posta tablolarındaki adresler maskesiz kalabiliyordu.
+  - Harfli kapı numarası (`No:12A`, `NO:3C2-7`) ve numaraya boşluksuz yapışık il/ilçe (`D:4ÇAYIROVA`) artık tanınır;
+    çapanın yanındaki blok/kapı kodları (`3C2 Blok`, `B4 Blok`) adresi kesmez.
+  - Etiketli adres alanı (`Adres: …`, `Adres<TAB>…`, `Teslimat adresi = …`): alanda tek bir adres çapası olması yeter
+    (`Adres: Çamlık Toki 3C2 Blok 7 Çayırova Kocaeli`). `E-posta adresi`, `IP adresi` gibi alanlar etkilenmez; alanın
+    başındaki alıcı adı ayrı kişi olarak kalır (`Teslimat adresi: Ayşe Demir, …`).
+  - **Öncelikli bir varlıkla kesişen adres artık tümden düşmez.** Adres adayı yanındaki telefon, IBAN, plaka, tarih ya
+    da kimlik numarasına uzanınca aday bütünüyle atılıyor ve adres açıkta kalıyordu (`… Gebze Kocaeli 0532 3456789`,
+    `0532 … Lale Sok. No:5 …`, `… Kocaeli TR33…`). Artık kesişen kısım çıkarılır, kalan parça adres kuralından yeniden
+    geçirilir ve hâlâ adresse maskelenir. Aynı şekilde adresle kesişen kişi adı da kalanıyla korunur
+    (`Ayşe Demir<TAB>Fatih Mah. …` → `<KISI_1><TAB><ADRES_1>`).
+  - Tablo satırları: adres; ad, tutar ve telefon hücresine taşmaz (`<TAB>`, `;`, `|`); sütunlara bölünmüş adres
+    (`Lale Sok.<TAB>12<TAB>Gebze<TAB>Kocaeli`) tek adres olarak maskelenir. Adres sonraki alan etiketinde (`Telefon:`,
+    `Not:`) durur; adresin kendi alanları (`İlçe:`, `Kapı Numarası:`, `Bina Adı:`) adresi bitirmez.
+  - `Sipariş no 12 Ankara`, `Model no: 5 …` gibi kayıt numaraları artık adres sayılmaz (yanlış pozitif); ilçe + il
+    birlikteyse (`… No:5 Gebze Kocaeli`) adres sayılmaya devam eder.
+  - **Süre:** art arda binlerce adres çapası içeren metinde tanıyıcı ikinci dereceden yavaşlıyordu (40 KB `no 1 no 1 …`
+    ≈ 15 sn); yürüyüş artık komşu çapada durur, toplam iş doğrusaldır (aynı girdi ≈ 0,05 sn).
+  / Addresses in form and table fields: alphanumeric door numbers, a district glued to a number, labelled address
+  fields and column-split addresses are now masked. An address candidate that overlaps a higher-priority entity
+  (phone, IBAN, plate, date, ID) is no longer dropped whole: the overlap is cut out and the remainder is re-checked
+  and masked; a person name overlapping an address is kept the same way. Record numbers are no longer mistaken for
+  door numbers. The address walk is now linear on long anchor runs.
+- **Geri çevirme, şapkalı ünlü:** son hecesinde `â`/`û` olan adlara ek artık doğru gelir (`Nigâr'a`, `Halûk'un`,
+  `Vefâ'ya`); sonu `l` ile bitenler ince kalır (`Kemâl'e`, `Betûl'ün`). Katkı: @huseyinacikgoz (#12).
+  / Correct suffix after circumflexed vowels on restore (contributed in #12).
+
 ## 0.4.3 — 2026-12-07
 
 - **Kişi eş-gönderimi (isteğe bağlı):** `name_detection.coreference: true` ile aynı kişinin kısa anılışı

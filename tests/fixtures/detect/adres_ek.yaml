@@ -15,3 +15,25 @@
 - {id: ADRESEK-013, text: "Ulus Mahallesi Ankara", expect: []}
 - {id: ADRESEK-014, text: "Bağdat Caddesi trafiği yoğun.", expect: []}
 - {id: ADRESEK-015, text: "Posta kodu alanı boş bırakıldı.", expect: []}
+# Form/tablo alanları: harfli kapı numarası (NO:3C2-7), numaraya yapışık ilçe (D:4ÇAYIROVA), etiketli adres alanı.
+- {id: ADRESEK-016, text: "Adres\tÇAMLIK MAH. ÇAMLIK TOKİ NO:3C2-7 D:4ÇAYIROVA KOCAELİ", expect: [{entity: ADRES, value: "ÇAMLIK MAH. ÇAMLIK TOKİ NO:3C2-7 D:4ÇAYIROVA KOCAELİ"}], not_expect: [KISI]}
+- {id: ADRESEK-017, text: "ÇAMLIK MAH. ÇAMLIK TOKİ NO:3C2-7 D:4ÇAYIROVA KOCAELİ", expect: [{entity: ADRES, value: "ÇAMLIK MAH. ÇAMLIK TOKİ NO:3C2-7 D:4ÇAYIROVA KOCAELİ"}], not_expect: [KISI]}
+- {id: ADRESEK-018, text: "Adres: Çamlık Toki 3C2 Blok 7 Çayırova Kocaeli", expect: [{entity: ADRES, value: "Çamlık Toki 3C2 Blok 7 Çayırova Kocaeli"}]}
+- {id: ADRESEK-019, text: "Lale Sok. No:12A Kadıköy", expect: [{entity: ADRES, value: "Lale Sok. No:12A Kadıköy"}]}
+- {id: ADRESEK-020, text: "Müşteri adresi = Atatürk Bulvarı 100 Kızılay Ankara", expect: [{entity: ADRES, value: "Atatürk Bulvarı 100 Kızılay Ankara"}]}
+- {id: ADRESEK-021, text: "Teslimat adresi: Yıldız Sitesi B2 Blok Kat 3 Bornova İzmir, kapıcıya bırakın", expect: [{entity: ADRES, value: "Yıldız Sitesi B2 Blok Kat 3 Bornova İzmir"}]}
+- {id: ADRESEK-022, text: "Adres: Ankara", expect: []}
+- {id: ADRESEK-023, text: "Adres: ekte gönderilmiştir", expect: []}
+- {id: ADRESEK-024, text: "Adres değişikliği: 12 Ocak'ta Ankara'ya taşındım", expect: []}
+- {id: ADRESEK-025, text: "Sipariş no 12 Ankara deposuna gitti", expect: []}
+- {id: ADRESEK-026, text: "Model no: 5G Ankara bayisinde var", expect: []}
+- {id: ADRESEK-027, text: "Fatura no 12A İstanbul şubesinden kesildi", expect: []}
+- {id: ADRESEK-028, text: "Sipariş no 12adet Ankara deposuna gitti", expect: []}
+- {id: ADRESEK-029, text: "Adres: Ulus Mahallesi Ankara", expect: [{entity: ADRES, value: "Ulus Mahallesi Ankara"}]}
+- {id: ADRESEK-030, text: "Versiyon no 3b İstanbul ofisinde test edildi", expect: []}
+- {id: ADRESEK-031, text: "Adres: Borsa İstanbul'da 3 seans üst üste yükselen THYAO için hedef fiyat 350 TL", expect: []}
+- {id: ADRESEK-032, text: "Müşteri adresi: sistemde kayıtlı değil, 2 kez arandı, İzmir şubesi takip ediyor", expect: []}
+- {id: ADRESEK-033, text: "Mahalle: Çamlık Cadde: Toki No: 5 İlçe: Çayırova İl: Kocaeli", expect: [{entity: ADRES, value: "Mahalle: Çamlık Cadde: Toki No: 5 İlçe: Çayırova İl: Kocaeli"}]}
+- {id: ADRESEK-034, text: "Bağdat Cad. 100 2 5 Kadıköy İstanbul", expect: [{entity: ADRES, value: "Bağdat Cad. 100 2 5 Kadıköy İstanbul"}]}
+- {id: ADRESEK-035, text: "Çamlık Mah.\tToki Sok.\tNo:5\tÇayırova\tKocaeli", expect: [{entity: ADRES, value: "Çamlık Mah.\tToki Sok.\tNo:5\tÇayırova\tKocaeli"}]}
+- {id: ADRESEK-036, text: "Lale Sok. No:5 Kadıköy İstanbul 10kg Paket Teslim edildi", expect: [{entity: ADRES, value: "Lale Sok. No:5 Kadıköy İstanbul"}]}

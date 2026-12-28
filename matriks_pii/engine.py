@@ -9,6 +9,7 @@ import re
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from .config import ALLOW_PROTECTED, PRIORITY, TurkishPIIConfig
@@ -82,10 +83,17 @@ def link_person_mentions(spans: list[Span], session: MaskSession) -> tuple[list[
     return out, firsts
 
 
-def resolve_overlaps(spans: list[Span]) -> list[Span]:
-    """Öncelik > skor > uzunluk > başlangıç sırasıyla kabul et; kabul edilenlerle kesişeni at."""
+# (düşen aday, kabul edilmiş span'ler [sıralı, ayrık], onların başlangıçları) → adayın kurtarılan parçaları
+Salvage = Callable[[Span, list[Span], list[int]], list[Span]]
+
+
+def resolve_overlaps(spans: list[Span], salvage: Salvage | None = None) -> list[Span]:
+    """Öncelik > skor > uzunluk > başlangıç sırasıyla kabul et; kabul edilenlerle kesişeni at.
+
+    `salvage` verilirse kesişen aday tümden atılmadan önce ona sorulur; adayın kabul edilmişlerle kesişmeyen, hâlâ
+    geçerli parçalarını döndürür (bkz. PIIEngine._salvager)."""
     ordered = sorted(spans, key=lambda s: (-_priority(s.entity), -s.score, -(s.end - s.start), s.start))
-    return _greedy_disjoint(ordered)
+    return _greedy_disjoint(ordered, salvage)
 
 
 def _merge_decoded(text: str, orig: list[Span], dec: list[Span], cfg: TurkishPIIConfig) -> list[Span]:
@@ -151,7 +159,12 @@ def _dedupe_same_entity(spans: list[Span]) -> list[Span]:
     return out
 
 
-def _greedy_disjoint(ordered: list[Span]) -> list[Span]:
+_SALVAGE_EDGE = " \t\r\n/:;|,.()-'’\"<>"
+_SALVAGE_WORD = re.compile(r"[^\W\d_]{2,}")
+_SALVAGE_LINE_BACK = 200
+
+
+def _greedy_disjoint(ordered: list[Span], salvage: Salvage | None = None) -> list[Span]:
     """Sıralı adaylardan kabul edilenlerle kesişmeyenleri seç (ayrık aralık listesi + bisect, O(n log n))."""
     starts: list[int] = []
     accepted: list[Span] = []
@@ -159,9 +172,12 @@ def _greedy_disjoint(ordered: list[Span]) -> list[Span]:
         if s.end <= s.start:
             continue
         i = bisect.bisect_left(starts, s.start)
-        if i > 0 and accepted[i - 1].end > s.start:
-            continue
-        if i < len(accepted) and accepted[i].start < s.end:
+        if (i > 0 and accepted[i - 1].end > s.start) or (i < len(accepted) and accepted[i].start < s.end):
+            if salvage is not None:
+                for piece in salvage(s, accepted, starts):
+                    k = bisect.bisect_left(starts, piece.start)
+                    starts.insert(k, piece.start)
+                    accepted.insert(k, piece)
             continue
         starts.insert(i, s.start)
         accepted.insert(i, s)
@@ -275,13 +291,76 @@ class PIIEngine:
             if r.phase == 1:
                 phase1.extend(r.find(text, ctx))
         phase1 = _drop_conflicting_extensions([s for s in phase1 if s.score >= self.cfg.min_score(s.entity)])
-        ctx.prior_spans = resolve_overlaps(_dedupe_same_entity(phase1))
+        salvage = self._salvager(text)
+        ctx.prior_spans = resolve_overlaps(_dedupe_same_entity(phase1), salvage)
         phase2: list[Span] = []
         for r in self.recognizers:
             if r.phase == 2:
                 phase2.extend(r.find(text, ctx))
         phase2 = [s for s in phase2 if s.score >= self.cfg.min_score(s.entity)]
-        return resolve_overlaps(_drop_conflicting_extensions(ctx.prior_spans + phase2)), ctx
+        return resolve_overlaps(_drop_conflicting_extensions(ctx.prior_spans + phase2), salvage), ctx
+
+    def _salvager(self, text: str) -> Salvage:
+        """Serbest metin varlıkları öncelikli bir komşuyla kesişince tümden düşmesin (düşerse değer açıkta kalır).
+
+        ADRES: satırdaki kabul edilmiş span'ler boşaltılıp adres tanıyıcısı yeniden çalıştırılır; hâlâ adres olan
+        parçalar kalır ("… Gebze Kocaeli 0532 3456789": telefon kazanır, adres maskelenir). Kural yeniden uygulandığı
+        için çapaları kesişen span'de kalan sahte aday ("cilt no: 12, sıra no: 6") geri gelmez.
+        KISI: yalnız ADRES'le kesişiyorsa kalan sözcükler ad olarak korunur ("Ayşe Demir<TAB>Fatih Mah. …": ad adayı
+        adresin ilk sözcüğüne taşmıştır).
+        Yalnız maskelenen (MASK/BLOCK) varlıklar için: maskelenmeyen bir parça başka bir adayı elemesin."""
+        active = ("MASK", "BLOCK")
+        address = next((r for r in self.recognizers if r.name == "address"), None)
+        if self.cfg.action("ADRES") not in active:
+            address = None
+        person = next((r for r in self.recognizers if r.name == "person"), None)
+        if self.cfg.action(_PERSON) not in active:
+            person = None
+        names: frozenset[str] | set[str] = (person.firsts | person.lasts) if person is not None else frozenset()  # type: ignore[attr-defined]
+        min_adres = self.cfg.min_score("ADRES")
+
+        def overlapping(accepted: list[Span], starts: list[int], lo_pos: int, hi_pos: int) -> list[Span]:
+            i = bisect.bisect_left(starts, lo_pos)
+            if i > 0 and accepted[i - 1].end > lo_pos:
+                i -= 1
+            return accepted[i : bisect.bisect_left(starts, hi_pos)]
+
+        def salvage(s: Span, accepted: list[Span], starts: list[int]) -> list[Span]:
+            out: list[Span] = []
+            if s.entity == "ADRES" and address is not None:
+                base = max(text.rfind("\n", 0, s.start) + 1, s.start - _SALVAGE_LINE_BACK)
+                # aynı satırda adaydan önce kalan kabul edilmiş span'ler de boşaltılır (önceki turda ayrılmış parça
+                # yeniden soldaki varlığa uzanmasın)
+                taken = overlapping(accepted, starts, base, s.end)
+                chars = list(text[base : s.end])
+                for b in taken:
+                    for k in range(max(b.start, base) - base, min(b.end, s.end) - base):
+                        chars[k] = "\x00"
+                sub = "".join(chars)
+                for x in address.find(sub, AnalysisContext.build(self.cfg, sub)):
+                    a, e = x.start + base, x.end + base
+                    if x.score >= min_adres and a >= s.start and "\x00" not in sub[x.start : x.end]:
+                        out.append(dataclasses.replace(x, start=a, end=e))
+            elif s.entity == _PERSON and person is not None:
+                blockers = overlapping(accepted, starts, s.start, s.end)
+                if any(b.entity != "ADRES" for b in blockers):
+                    return out
+                pos = s.start
+                for lo, hi in [(b.start, b.end) for b in blockers] + [(s.end, s.end)]:
+                    a, e = pos, min(lo, s.end)
+                    pos = max(pos, hi)
+                    while a < e and text[a] in _SALVAGE_EDGE:
+                        a += 1
+                    while e > a and text[e - 1] in _SALVAGE_EDGE:
+                        e -= 1
+                    piece = text[a:e]
+                    words = _SALVAGE_WORD.findall(piece)
+                    # tek başına kalan sözcük ad/soyad sözlüğünde olmalı ("İkametgah" kişi değildir)
+                    if len(words) >= 2 or any(fold_key(w) in names for w in words):
+                        out.append(dataclasses.replace(s, start=a, end=e, text=piece, normalized=" ".join(fold_key(piece).split())))
+            return out
+
+        return salvage
 
     def _decoded_spans(self, text: str, decoded: str, starts: list[int], ends: list[int]) -> list[Span]:
         """URL/HTML kodu çözülmüş kopyada bulunan span'ler, orijinal aralığa taşınmış olarak. Yalnız kodlu bir bölgeye
